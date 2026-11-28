@@ -19,7 +19,7 @@ export function isSixTeamPlacement(snapshot){
  const ranks=['5-6','3-4','1-2'];
  return Array.isArray(matches)&&matches.length===3&&ranks.every((rank,i)=>
   matches.some(m=>m.seq===i+1&&text(m.title).replace(/^#\d+\s*/, '')
-   .replace(/\s/g,'').replace(/[–－〜~]/g,'-')===rank+'位決定戦'));
+   .replace(/\s/g,'').replace(/[–－〜~]/g,'-').includes(rank+'位決定戦')));
 }
 
 export function usesIndependentFixtures(snapshot){

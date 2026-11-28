@@ -1,3 +1,4 @@
+import {placementCards} from './sposched-placement-cards.mjs';
 import {isSixTeamPlacement} from './sposched-fixture-layout.mjs';
 import {videoMatchup} from './video-matchup.mjs';
 import { matchStorageKey } from './match-label.mjs';
@@ -65,7 +66,7 @@ function candidateTeams(source, storage) {
     return [[a || pair[0] || '', b || pair[1] || '']];
   });
 }
-export function showMatchReview(sources, storage, done, snapshot) {
+export function showMatchReview(sources, storage, done, snapshot, setTeams) {
   const dialog = document.getElementById('matchReview');
   const rows = dialog.querySelector('fieldset');
   rows.replaceChildren();
@@ -99,7 +100,10 @@ export function showMatchReview(sources, storage, done, snapshot) {
     rows.append(line); entries.push({seq,group,inputs});
   }
   dialog.querySelector('output').textContent='';
-  dialog.querySelector('form').onsubmit = event=>{
+  const publish=isSixTeamPlacement(snapshot)&&snapshot.environment==='production'&&setTeams;
+  const submit=dialog.querySelector('button[type="submit"]');
+  if(submit)submit.textContent=publish?'対戦カードをSSに登録':'確定して次へ';
+  dialog.querySelector('form').onsubmit = async event=>{
     event.preventDefault();
     const staged = [];
     for (const {seq,group,inputs} of entries) {
@@ -109,6 +113,15 @@ export function showMatchReview(sources, storage, done, snapshot) {
         return;
       }
       for (const src of group) staged.push({src,card:{seq,a,b}});
+    }
+    if(publish){
+      if(submit.disabled)return;
+      submit.disabled=true;
+      try{
+        const pairs=entries.map(({seq,inputs})=>({seq,a:inputs[0].value,b:inputs[1].value}));
+        await setTeams(snapshot.eventId,placementCards(snapshot,pairs));
+      }catch(error){dialog.querySelector('output').textContent=error.message;return;}
+      finally{submit.disabled=false;}
     }
     const previous = new Map();
     try {

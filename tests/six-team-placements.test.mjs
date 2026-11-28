@@ -46,3 +46,12 @@ test('all placement videos must agree, including a goalless fixture',()=>{
  saveVideoMatchup(sources[2],storage,'1','2');
  assert.throws(()=>checkPlacementVideos(snapshot,sources,storage),/1-2位決定戦/);
 });
+
+import {placementCards} from '../sposched-placement-cards.mjs';
+test('confirmed six-team pairs carry the original official opponents for conflict detection',()=>{
+ const snapshot=fixtures(),entries=snapshot.matches.map(m=>({seq:m.seq,a:m.leftTeam,b:m.rightTeam}));
+ snapshot.matches[1].rightTeam='';
+ assert.deepEqual(placementCards(snapshot,entries)[1],{seq:2,match_id:id(2),left_team:2,right_team:5,expected_left:2,expected_right:null});
+ entries[2].a='チーム２';
+ assert.throws(()=>placementCards(snapshot,entries),/1回ずつ/);
+});
