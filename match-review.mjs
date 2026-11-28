@@ -1,3 +1,6 @@
+import {placementCards} from './sposched-placement-cards.mjs';
+import {isSixTeamPlacement} from './sposched-fixture-layout.mjs';
+import {videoMatchup} from './video-matchup.mjs';
 import { matchStorageKey } from './match-label.mjs';
 import { createGoalDrafts, saveGoalDrafts, goalSourceKey, GOAL_STORE_PREFIX } from './goal-stats.mjs?v=matchrecover2';
 
@@ -63,7 +66,7 @@ function candidateTeams(source, storage) {
     return [[a || pair[0] || '', b || pair[1] || '']];
   });
 }
-export function showMatchReview(sources, storage, done) {
+export function showMatchReview(sources, storage, done, snapshot, setTeams) {
   const dialog = document.getElementById('matchReview');
   const rows = dialog.querySelector('fieldset');
   rows.replaceChildren();
@@ -74,10 +77,17 @@ export function showMatchReview(sources, storage, done) {
   }
   const entries = [];
   for (const [seq, group] of grouped) {
-    const candidates = group.flatMap(src=>candidateTeams(src,storage));
+    const placement=isSixTeamPlacement(snapshot);
+    const candidates = group.flatMap(src=>{
+      if(!placement)return candidateTeams(src,storage);
+      const saved=confirmedCard(src,storage);
+      if(saved)return [[saved.a,saved.b]];
+      const pair=videoMatchup(src,storage);
+      return [[pair.teamA,pair.teamB]];
+    });
     const line = document.createElement('div');
     const title = document.createElement('strong');
-    title.textContent = '第'+seq+'試合'; line.append(title);
+    title.textContent = (placement&&snapshot.matches.find(m=>m.seq===seq)?.title)||'第'+seq+'試合'; line.append(title);
     const inputs = ['チームA','チームB'].map((name,i)=>{
       const values = new Set(candidates.map(pair=>pair[i]).filter(Boolean));
       const input = document.createElement('input');
@@ -90,7 +100,10 @@ export function showMatchReview(sources, storage, done) {
     rows.append(line); entries.push({seq,group,inputs});
   }
   dialog.querySelector('output').textContent='';
-  dialog.querySelector('form').onsubmit = event=>{
+  const publish=isSixTeamPlacement(snapshot)&&snapshot.environment==='production'&&setTeams;
+  const submit=dialog.querySelector('button[type="submit"]');
+  if(submit)submit.textContent=publish?'対戦カードをSSに登録':'確定して次へ';
+  dialog.querySelector('form').onsubmit = async event=>{
     event.preventDefault();
     const staged = [];
     for (const {seq,group,inputs} of entries) {
@@ -100,6 +113,15 @@ export function showMatchReview(sources, storage, done) {
         return;
       }
       for (const src of group) staged.push({src,card:{seq,a,b}});
+    }
+    if(publish){
+      if(submit.disabled)return;
+      submit.disabled=true;
+      try{
+        const pairs=entries.map(({seq,inputs})=>({seq,a:inputs[0].value,b:inputs[1].value}));
+        await setTeams(snapshot.eventId,placementCards(snapshot,pairs));
+      }catch(error){dialog.querySelector('output').textContent=error.message;return;}
+      finally{submit.disabled=false;}
     }
     const previous = new Map();
     try {

@@ -79,6 +79,19 @@ export function initAnalysisNames(state,{onChange=()=>{}}={}){
    throw Error('本番の登録履歴を検証できません。再送しないでください');
   return job;
  };
+ const setPlacementTeams=async(eventId,cards)=>{
+  if(environment!=='production'||event.value!==eventId||state.ssNameContext?.snapshot?.eventId!==eventId)
+   throw Error('SSの接続先を確認してください');
+  const response=await fetch(gateway+'/production/batch/placement-teams',{method:'POST',
+   headers:{'X-SS-Bridge-Token':token.value.trim(),'Content-Type':'application/json'},
+   body:JSON.stringify({event_id:eventId,cards}),mode:'cors',cache:'no-store',redirect:'error',
+   signal:AbortSignal.timeout(90000)});
+  const data=await response.json();
+  if(!response.ok||data.environment!=='PRODUCTION'||data.event_id!==eventId||data.updated!==true)
+   throw Error(data.error?.message||'SSの対戦カードを確認できません');
+  await refresh();
+  if(state.ssNameContext?.snapshot?.eventId!==eventId)throw Error('SSの試合を再読み込みしてください');
+ };
  const startBatch=async plan=>{
   assertProductionSelection(plan);
   const password=token.value.trim();
@@ -215,5 +228,5 @@ export function initAnalysisNames(state,{onChange=()=>{}}={}){
  connect.addEventListener('click',load);
  retry.addEventListener('click',()=>refresh());
  if(token.value)load();
- return {refresh,inspectBatch,startBatch,recreateBatch,appendSecondRound,refreshOfficial,decideBatch,readOfficial:read};
+ return {refresh,inspectBatch,startBatch,setPlacementTeams,recreateBatch,appendSecondRound,refreshOfficial,decideBatch,readOfficial:read};
 }
