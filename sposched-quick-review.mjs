@@ -1,3 +1,5 @@
+import {verifiedManualPlacementGoal} from './sposched-analysis-identity.mjs';
+import {isSixTeamPlacement} from './sposched-fixture-layout.mjs';
 /** Primary TEST-only workflow: verified video goals -> one batch approval.
  * This module only prepares summaries and already-validated operations.
  * It does not issue network requests or grant permission to write.
@@ -156,7 +158,7 @@ export function quickGoalDecisions(snapshot,rows) {
     assist:row.assistMode==='named'?row.assist||'アシスト未確定':
      row.assistMode==='none'?'なし':'アシスト未確認',
     state:'attention',reason:'確認が必要です'};
-  if(g.manual)return {...item,state:'manual',reason:'手動入力は詳細モードで扱います'};
+  if(g.manual&&!(isSixTeamPlacement(snapshot)&&verifiedManualPlacementGoal(row,snapshot)))return {...item,state:'manual',reason:'手動入力は詳細モードで扱います'};
   if(row.updateGoalId)return {...item,state:'patch',reason:'既存ゴールの修正は詳細モードで扱います'};
   if(!row.include)return {...item,state:'skipped',reason:'登録対象から除外済み'};
   if(row.fixtureIdentityChanged===true)return {...item,state:'attention',

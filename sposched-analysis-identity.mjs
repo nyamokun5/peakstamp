@@ -159,3 +159,16 @@ export function verifiedAnalysisPerson(goal,snapshot,seq,field){
     (official.type==='guest'?p.type!=='guest':p.type==='guest'))return null;
  return p;
 }
+
+// Independently recheck the organizer's selected identities against this fixture.
+export function verifiedManualPlacementGoal(row,snapshot){
+ const g=row?.goal,seq=Number(row?.seq);
+ if(!g?.manual||!g.confirmedAt||!g.id||!g.source?.name||
+    g.matchSeq!==seq||!g.matchupConfirmed||!g.teamA||!g.teamB||
+    !analysisFixtureAgrees(g,snapshot.matches.find(m=>m.seq===seq)))return false;
+ const scorer=verifiedAnalysisPerson(g,snapshot,seq,'scorer');
+ if(!scorer||scorer.name!==row.scorer)return false;
+ if(g.assistStatus==='none')return row.assistMode==='none'&&!row.assist;
+ return row.assistMode==='named'&&g.assistStatus==='named'&&
+  verifiedAnalysisPerson(g,snapshot,seq,'assist')?.name===row.assist&&Boolean(row.assist);
+}
