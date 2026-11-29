@@ -131,7 +131,7 @@ export function prefillDetectedGoalFields(goal,event,utterances=[]){
   fill('assist',event.assist);
   if(clip(goal.assist)&&goal.assistStatus!=='named')goal.assistStatus='named';
   else if(goal.assistStatus==='unknown'&&!clip(goal.assist)&&
-   /アシストなし|アシスト無し|no assist/i.test(String(event.quote||'')))
+   (/アシストなし|アシスト無し|no assist/i.test(String(event.quote||''))||reportedSoloGoal(event.quote,event.scorer)))
    goal.assistStatus='none';
  }
  fill('matchLabel',event.match_label||context?.label);
@@ -145,6 +145,13 @@ export function reactionBeforeGoalCall(reactions,callTime){
  if(!Number.isFinite(t))return null;
  const eligible=(reactions||[]).filter(r=>Number.isFinite(Number(r.time))&&Number(r.time)<=t&&t-Number(r.time)<=15);
  return eligible.sort((a,b)=>Number(b.time)-Number(a.time))[0]||null;
+}
+function reportedSoloGoal(quote,scorer){
+ const name=String(scorer||'').trim();
+ if(!name)return false;
+ const call=String(quote||'').normalize('NFKC').replace(/[\s、。.!！]/g,'');
+ const prefix=name.normalize('NFKC').replace(/\s/g,'');
+ return call.startsWith(prefix)&&/^(?:さん|くん|君)?(?:の)?ソロゴール(?:です|でした)?$/.test(call.slice(prefix.length));
 }
 export function createGoalDrafts(source,storage){
  const key=goalSourceKey(source);
@@ -161,7 +168,9 @@ export function createGoalDrafts(source,storage){
    const isOldAutoFive=x.origin==='audio'&&x.goalTimeVerified!==true&&
     x.goalTimeEdited!==true&&x.status!=='confirmed'&&
     Math.abs(oldTime-estimateGoalTime(x.timeSeconds,5))<.051;
-   return {...x,goalTimeSeconds:isOldAutoFive
+   const restoreSolo=x.origin==='audio'&&x.assistStatus==='unknown'&&!x.assist&&!x.rawAssist&&
+    !['assist','assistStatus'].some(f=>x.userEditedGoalFields?.includes(f))&&reportedSoloGoal(x.quote,x.rawScorer||x.scorer);
+   return {...x,...(restoreSolo?{assistStatus:'none'}:{}),goalTimeSeconds:isOldAutoFive
      ?estimateGoalTime(x.timeSeconds):oldTime,
     goalTimeVerified:x.goalTimeVerified===true};
   });
@@ -233,7 +242,7 @@ export function createGoalDrafts(source,storage){
    quote:clip(event.quote,240),
    scorer:clip(event.scorer),assist:clip(event.assist),
    rawScorer:clip(event.scorer),rawAssist:clip(event.assist),
-   assistStatus:clip(event.assist)?'named':(/アシストなし|アシスト無し|no assist/i.test(String(event.quote||''))?'none':'unknown'),
+   assistStatus:clip(event.assist)?'named':((/アシストなし|アシスト無し|no assist/i.test(String(event.quote||''))||reportedSoloGoal(event.quote,event.scorer))?'none':'unknown'),
    matchLabel:clip(event.match_label||match?.label),
    teamA:clip(event.team_a||match?.teamA),
    teamB:clip(event.team_b||match?.teamB),

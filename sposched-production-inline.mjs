@@ -46,6 +46,20 @@ function releaseIdentity(snapshot,official,release){
  }
  return {team:official.team_id,fixtures:snapshot.matches.map(m=>({seq:m.seq,id:m.matchId,status:m.status,leftTeam:m.leftTeam,rightTeam:m.rightTeam}))};
 }
+function decisionScoreAgrees(snapshot,m,d){
+ if(d.left_score!==d.right_score)return false;
+ if(m.leftScore===d.left_score&&m.rightScore===d.right_score)return true;
+ if(!isSixTeamPlacement(snapshot)||m.leftScore!==m.rightScore||
+    (m.leftScore!==0&&m.leftScore!==null)||!Array.isArray(m.existingGoals))return false;
+ const scores=[0,0],ids=new Set();
+ for(const g of m.existingGoals){
+  const side=[m.leftTeam,m.rightTeam].indexOf(g.team);
+  if(side<0||!UUID.test(g.id)||ids.has(g.id))return false;
+  ids.add(g.id);
+  scores[g.ownGoal?1-side:side]++;
+ }
+ return scores[0]===d.left_score&&scores[1]===d.right_score;
+}
 export function checkPlacementVideos(snapshot,sources,storage){
  if(!isSixTeamPlacement(snapshot))return;
  const issue=placementPairingIssue(snapshot);
@@ -218,7 +232,7 @@ export function createProductionInlineController({getSnapshot,getGoals,refreshCo
    const d=job.decision,m=fresh.matches.find(m=>m.seq===d?.seq);
    if(job.status!=='needs_decision'||job.phase!=='preparing'||!d?.choices?.includes(winner)||
       !['left','right','draw'].includes(winner)||!m||!UUID.test(m.matchId||'')||d.match_id!==m.matchId||
-      m.status!=='scheduled'||m.leftScore!==m.rightScore||m.leftScore!==d.left_score||m.rightScore!==d.right_score||
+      m.status!=='scheduled'||!decisionScoreAgrees(fresh,m,d)||
       JSON.stringify(job.decision)!==JSON.stringify(pending.job.decision)||job.cursor!==pending.job.cursor)
     fail('勝者確認の対象試合・得点が変わりました');
    for(const [seq,matchId] of Object.entries(job.fixture_ids||{})){
