@@ -14,51 +14,68 @@ figure{margin:22px 0}figure img{display:block;width:min(100%,390px);height:auto;
 <div class="hero">
 <div class="eyebrow">はじめてのPeakStamp</div>
 <h1>試合動画から、<br>見返したい場面を残す。</h1>
-<p class="intro">PeakStampは、試合動画からAIが見つけたゴールや見どころを、あなたが確認してまとめるアプリです。Shoot Sunday（以下「SS」）への得点登録と、ハイライトの保存・共有ができます。</p>
-<span class="tag">スマホ・パソコン対応</span><span class="tag">2026年11月16日更新</span>
-<div class="route" aria-label="操作の流れ"><div><b>01 解析</b><small>動画を登録して候補を探す</small></div><div><b>02 確認</b><small>選手・時刻・残す場面を決める</small></div><div><b>03 保存</b><small>SS登録／MP4／共有リンク</small></div></div>
-<div class="note"><strong>まずは短い動画1本から。</strong><p>読み込み → 解析 → 1場面を確認・キープ → 保存まで試すと、流れをつかめます。動画のハイライトだけを作る場合、SSへの接続・登録は不要です。</p></div>
+<p class="intro">PeakStampは、試合動画からゴールや見どころを探し、ハイライトにまとめるアプリです。AIで候補を探すことも、動画を見ながら自分で場面を採用することもできます。Shoot Sunday（以下「SS」）への得点登録と、ハイライトの保存・共有ができます。</p>
+<span class="tag">スマホ・パソコン対応</span><span class="tag">2026年12月5日更新</span>
+<div class="route" aria-label="操作の流れ"><div><b>01 解析</b><small>動画を登録して場面を探す</small></div><div><b>02 確認</b><small>選手・時刻・残す場面を決める</small></div><div><b>03 保存</b><small>SS登録／MP4／共有リンク</small></div></div>
+<div class="note"><strong>まずは短い動画1本から。</strong><p>動画を登録したら、AIで候補を探すか、気に入った場面を手動で採用して保存できます。動画のハイライトだけを作る場合、SSへの接続・登録は不要です。</p></div>
 <p class="small">アプリからこの使い方を開いた場合は、このタブを閉じると元の作業へ戻れます。解析・MP4作成中は、元のアプリを画面に表示したままにしてください。</p>
 </div>
 <nav aria-label="使い方の目次"><strong>順番に進める／知りたいところから読む</strong><ol>
-<li><a href="#prepare">準備と動画の登録</a></li><li><a href="#analyze">AIでシーンを検出</a></li><li><a href="#goals">ゴール・選手・試合を確認</a></li><li><a href="#clips">切り取りとキープ</a></li><li><a href="#ss">SSへゴールを登録</a></li><li><a href="#export">MP4を保存</a></li><li><a href="#youtube">YouTubeの短いリンクを共有</a></li><li><a href="#history">続きから編集する</a></li><li><a href="#trouble">困ったとき</a></li></ol></nav>
+<li><a href="#prepare">準備と動画の登録</a></li><li><a href="#timestamp">手動で場面を採用</a></li><li><a href="#analyze">AIでシーンを検出</a></li><li><a href="#goals">ゴール・選手・試合を確認</a></li><li><a href="#clips">切り取りとキープ</a></li><li><a href="#ss">SSへゴールを登録</a></li><li><a href="#export">MP4を保存</a></li><li><a href="#youtube">YouTubeの短いリンクを共有</a></li><li><a href="#history">続きから編集する</a></li><li><a href="#trouble">困ったとき</a></li></ol></nav>
 <section class="step" id="prepare"><span class="num">STEP 01</span><h2>準備して、動画を登録する</h2>
-<h3>用意するもの</h3><ul><li>試合の元動画（MOV／MP4など）、または公開YouTube動画のURL。</li><li>AI解析用のアクセスコード。わからない場合は利用を案内した人に確認してください。</li><li>SSへ登録する場合だけ、SS接続用パスワードと、SSに作成済みのイベント・対戦表・チーム名簿。</li></ul>
+<h3>用意するもの</h3><ul><li>試合の元動画（MOV／MP4など）、または公開YouTube動画のURL。</li><li>AI解析を使う場合は、解析用のアクセスコード。わからない場合は利用を案内した人に確認してください。</li><li>SSへ登録する場合だけ、SS接続用パスワードと、SSに作成済みのイベント・対戦表・チーム名簿。</li></ul>
 <p>解析用アクセスコードとSS接続用パスワードは別のものです。通常の操作で、ご自身のGemini APIキーを用意する必要はありません。</p>
 <h3>スマホ・パソコンにある動画から始める</h3><ol><li>アプリの<span class="button-name">「動画を選ぶ」</span>から元動画を選びます。長い動画は1本ずつ追加できます。</li><li>動画一覧のファイル名と試合番号を確認します。第1試合の動画が試合番号1になっているか、順番を見直してください。</li><li>同じ試合を分けて撮影した場合は、続きの動画を追加して<span class="button-name">「前の動画と同じ試合」</span>を押します。</li></ol>
+<figure><img src="./assets/guide/01-select.png" alt="試合動画を登録する画面の「動画を選ぶ」ボタン" loading="lazy"><figcaption>元動画の登録画面</figcaption></figure>
 <div class="example"><strong>例：第3試合を2本に分けて撮影</strong><p>前半の動画も、続きの動画も「試合番号3」にします。動画ごとの時刻は別々に保持されます。</p></div>
 <h3>YouTube動画から始める</h3><ol><li>アプリ上部の<span class="button-name">「YouTubeからハイライトを作る」</span>を開きます。</li><li>公開YouTube URLを入力し、<span class="button-name">「URLを登録」</span>を押します。複数本は1行に1つずつ入力できます。</li><li>登録された動画と試合番号を確認します。この後の解析、ゴール確認、キープは、元動画モードと共通の流れです。</li></ol>
 <div class="note">iCloud上の動画は取得に時間がかかる場合があります。読み込めないときは、元動画を端末内に保存して選び直してください。</div>
 <p class="small">撮影時に「第1試合、チーム1対チーム2」、得点時に「西村ゴール、高崎アシスト」のように声を出すと、確認の手がかりになります。AIの認識結果は見直してください。</p>
 </section>
+<section class="step" id="timestamp"><h2>動画を見ながら手動で場面を採用する</h2>
+<p>端末にある元動画では、AI解析やアクセスコードなしでハイライトを作れます。</p>
+<ol>
+<li>「試合動画を登録」の一覧で、見たい動画の<span class="button-name">「タイムスタンプをつける」</span>を押します。</li>
+<li>プレビューを再生するか、再生位置を動かします。残したい瞬間で<span class="button-name">「採用」</span>を押すと、その時点の10秒前から5秒後までがキープされます。動画の冒頭・末尾では、収まる範囲に調整されます。</li>
+<li>再生を続けながら、次の場面も採用できます。別の動画を確認するときは、その動画の「タイムスタンプをつける」を押します。</li>
+<li>上部の<span class="button-name">「編集」</span>を開き、ハイライトの<span class="button-name">「キープ済み」</span>にある「手動採用」の場面を確認します。開始・終了位置を調整したら、<a href="#export">書き出し</a>へ進めます。</li>
+</ol>
+<p>あとからAI解析を実行しても、手動採用した場面は残ります。得点者やアシストは<a href="#goals">ゴールの編集</a>で確認します。</p>
+<figure><img src="./assets/guide/07-timestamp.png" alt="第1試合の動画をプレビューし、「採用」を押した直後の画面" loading="lazy"><figcaption>動画ごとのタイムスタンプと「採用」ボタン</figcaption></figure>
+</section>
 <section class="step" id="analyze"><span class="num">STEP 02</span><h2>AIでゴール・見どころを探す</h2>
 <ol><li><span class="button-name">「AIでシーンを検出」</span>でアクセスコードを入力します。共有端末ではコードを保存しないでください。</li><li>解析対象の動画を選び、送信への同意を確認します。</li><li><span class="button-name">「Geminiで音声解析する →」</span>（YouTubeモードでは「この動画を解析する →」）、またはまとめて解析するボタンを押します。</li><li>動画ごとの完了・失敗を確認します。終わったら対戦カードを見直し、空欄を入力して<span class="button-name">「確定して次へ」</span>へ進みます。</li></ol>
+<figure><img src="./assets/guide/02-analyze.png" alt="AIでシーンを検出する画面の動画選択、アクセスコード、同意欄と解析ボタン" loading="lazy"><figcaption>元動画のAI音声解析画面</figcaption></figure>
 <p>保存済みの解析結果があれば再利用します。「再解析」は改めてAIに処理を依頼する操作なので、必要な動画だけに使ってください。</p>
 <div class="note warn"><strong>進捗100%でも、全動画の成功とは限りません。</strong><p>失敗した動画がある場合は、その動画を確認してください。AIが見つけた候補数は、実際の全ゴール数を保証するものではありません。</p></div>
 <p>元動画モードのAI解析では音声がGoogleへ送信されます。YouTubeモードでは公開動画をAIへ送信して解析します。画面の同意内容を確認してください。解析にはAPI利用料・通信料が発生する場合があります。</p>
 </section>
 <section class="step" id="goals"><span class="num">STEP 03</span><h2>ゴール・選手・試合を確認する</h2>
 <p>AI候補を、そのまま公式記録にすることはありません。動画を見て、1件ずつ確認します。SSに接続する場合は、対象イベントの現在の名簿から選手を選びます。</p>
-<ol><li><span class="button-name">「リプレイ」</span>で本当にゴールした場面か確認します。</li><li>対戦カードと試合番号を確認します。同じ組み合わせが何度も対戦する場合は、チーム名だけでなく試合番号も確認してください。</li><li>得点者を選び、アシストがある場合はアシスト者を選びます。なければ<span class="button-name">「アシストなし」</span>にします。</li><li>得点情報を確定します。ゴールでなければ<span class="button-name">「ゴールではない」</span>を選びます。</li><li>その場面をハイライトにも残すなら<span class="button-name">「動画を採用・次へ」</span>、動画には使わないなら<span class="button-name">「動画は不採用」</span>を選びます。</li></ol>
+<ol><li><span class="button-name">「リプレイ」</span>で本当にゴールした場面か確認します。</li><li>対戦カードと試合番号を確認します。同じ組み合わせが何度も対戦する場合は、チーム名だけでなく試合番号も確認してください。</li><li>得点者を選び、アシストがある場合はアシスト者を選びます。なければ<span class="button-name">「アシストなし」</span>にします。</li><li>「ゴール確定」を押して得点情報を保存します。ゴールでなければ<span class="button-name">「ゴールではない」</span>を選びます。</li><li>その場面をハイライトにも残すなら<span class="button-name">「動画を採用・次へ」</span>、動画には使わないなら<span class="button-name">「動画は不採用」</span>を選びます。</li></ol>
+<figure><img src="./assets/guide/03-goals.png" alt="映像と切り取りバー、得点情報、動画の採用ボタンがあるゴール編集画面" loading="lazy"><figcaption>ゴールの確認と動画の採用</figcaption></figure>
 <div class="note"><strong>得点の記録と、動画への採用は別です。</strong><p>ゴール情報を確定しても、その時点ではSSへ送信されません。動画を不採用にすることと、ゴール自体を取り消すことも別の操作です。</p></div>
 <h3>対戦カードや選手が見つからない場合</h3><p>対戦カードが空欄なら、実際の組み合わせを入力します。「実況の対戦カードを反映」が表示されたら内容を確認して使えます。名簿に選手がいない場合は、SSのイベント・チーム分け・所属を確認し、再取得してください。似た名前の別人を代わりに選ばないでください。</p>
 </section>
 <section class="step" id="clips"><span class="num">STEP 04</span><h2>残す範囲を調整して、キープする</h2>
 <p>未判断の一覧は、ゴール候補と「ナイシュー」「ナイスキー」「惜しい」系の反応を優先表示します。ナイスシュート・ナイスセーブなど同じ意味の言い方も含みます。「うまい」「いいボール」などは「その他の候補」から確認できます。既にキープ・編集した場面や手動追加の場面は残ります。保存済み結果にも適用され、絞り込みのための再解析は不要です。各シーンと採用するシーンの一覧には小さな分類ラベルを表示します。複数の反応は併記し、古い履歴などで根拠の発話が残っていない場面は「判定情報なし」と表示します。</p>
 <ol><li>ゴールやハイライト候補を再生します。</li><li>開始・終了位置を動かし、プレーの前後が収まる範囲に調整します。細かく指定したい場合は時刻入力を開きます。</li><li>もう一度再生して、必要なシーンを<span class="button-name">「キープ」</span>、不要なシーンを不採用にします。</li><li><span class="button-name">「キープ済み」</span>で残す場面を見直します。不採用の場面も見直したい場合は「すべて」を選びます。</li></ol>
+<figure><img src="./assets/guide/04-highlights.png" alt="候補の再生画面、切り取りバー、キープと不採用の操作" loading="lazy"><figcaption>ハイライト候補の切り取りとキープ</figcaption></figure>
 <div class="note"><strong>ゴール時刻と切り取り範囲は別です。</strong><p>ゴール時刻は得点した瞬間、切り取り範囲は動画として残す開始・終了位置です。得点した瞬間だけ直したい場合は「ゴール時刻を修正」を使います。</p></div>
 <p>元動画モードでは画角も調整できます。YouTubeの共有再生には、画角の変更は反映されません。</p>
 </section>
 <section class="step" id="ss"><span class="num">STEP 05 · SSへ記録する場合</span><h2>同じ画面から、ゴールをSSへ登録する</h2>
 <p>ハイライトだけを作る場合は、この手順を飛ばして構いません。SSへ登録する場合は、SS側でイベント・試合枠・名簿を準備してください。</p>
-<ol><li>SS接続欄で接続用パスワードを入力し、開催日とイベントを確認して読み込みます。</li><li>ゴール一覧で、公式名簿の得点者・アシスト者、所属チーム、試合番号を確認・確定します。</li><li>同じ画面の<span class="button-name">「ゴールをSSに登録」</span>を押します。別の登録画面へ移る必要はありません。確認が揃っていれば、そのまま登録処理が進みます。</li><li>同点などで結果の選択が表示されたら、実際の結果を指定します。4チームのトーナメントでは、準決勝の結果を確定してから後半の試合へ進みます。</li><li>完了表示を確認します。必要に応じて<span class="button-name">「登録結果を確認」</span>でSS側の状態を確認できます。</li></ol>
-<div class="table-wrap"><table><caption>対応する試合形式</caption><thead><tr><th scope="col">形式</th><th scope="col">使い方</th></tr></thead><tbody><tr><th scope="row">1チーム・対外試合</th><td>自チームのゴールを確認して登録します。相手チームの得点はSS側で記録してください。</td></tr><tr><th scope="row">2チーム・紅白戦</th><td>SSの試合番号に合わせます。同じ組み合わせの複数試合も番号で区別します。</td></tr><tr><th scope="row">3チーム・総当たり</th><td>SSに作成された対戦表を使います。動画と各試合の組み合わせを確認してください。</td></tr><tr><th scope="row">4チーム・トーナメント</th><td>準決勝 → 3位決定戦・決勝の順で処理します。</td></tr></tbody></table></div>
+<ol><li>「SSの選手名を使う」でSS連携パスワードを入力し、「SSに接続」を押します。開催日を確認し、対象イベントを選びます。</li><li>ゴール一覧で、公式名簿の得点者・アシスト者、所属チーム、試合番号を確認・確定します。</li><li>「ゴールを編集」の下にある「SS登録」で<span class="button-name">「ゴールをSSに登録」</span>を押します。確認が揃っていれば、そのまま登録処理が進みます。</li><li>同点などで結果の選択が表示されたら、実際の結果を指定します。4チームのトーナメントでは、準決勝の結果を確定してから後半の試合へ進みます。</li><li>完了表示を確認します。必要に応じて<span class="button-name">「登録結果を確認」</span>でSS側の状態を確認できます。</li></ol>
+<figure><img src="./assets/guide/05-sposched.png" alt="ゴール編集画面内のSS登録、登録結果確認、登録履歴確認のボタン" loading="lazy"><figcaption>ゴール編集画面内の本番SS登録欄</figcaption></figure>
+<div class="table-wrap"><table><caption>対応する試合形式</caption><thead><tr><th scope="col">形式</th><th scope="col">使い方</th></tr></thead><tbody><tr><th scope="row">1チーム・対外試合</th><td>自チームのゴールを確認して登録します。相手チームの得点はSS側で記録してください。</td></tr><tr><th scope="row">2チーム・紅白戦</th><td>SSの試合番号に合わせます。同じ組み合わせの複数試合も番号で区別します。</td></tr><tr><th scope="row">3チーム・総当たり</th><td>SSに作成された対戦表を使います。動画と各試合の組み合わせを確認してください。</td></tr><tr><th scope="row">4チーム・トーナメント</th><td>準決勝 → 3位決定戦・決勝の順で処理します。</td></tr><tr><th scope="row">6チーム・順位決定戦</th><td>SSの5–6位、3–4位、1–2位決定戦に合わせて、得点がなかった試合も含めた3試合分の動画を登録します。各動画の対戦カードを確認し、6チームが1回ずつ出場する組み合わせにします。</td></tr></tbody></table></div>
 <div class="note warn"><strong>本番SSの実際の記録に反映されます。</strong><p>別の日のイベントや試合へ登録しないよう確認してください。通信が切れたときは連打せず、「登録結果を確認」または「登録履歴を確認（書き込みなし）」を使ってください。</p></div>
-<p class="small">全試合で確定ゴールが0件の場合、現在のボタンでは登録を開始できません。すでに開始・終了した試合、手動追加・既存得点の修正などで自動登録できない場合は、表示された案内を確認し、必要な記録はSS側で行ってください。</p>
+<p class="small">全試合で確定ゴールが0件の場合、現在のボタンでは登録を開始できません。すでに開始・終了した試合や既存得点の修正などで自動登録できない場合は、表示された案内を確認し、必要な記録はSS側で行ってください。</p>
 </section>
 <section class="step" id="export"><span class="num">STEP 06 · 動画ファイルを残す場合</span><h2>MP4を作って保存する</h2>
 <p>MP4は、端末で再生したり送ったりできる完成動画です。SS登録とは別の操作なので、SSへ送信せず動画だけ作れます。</p>
-<ol><li>採用するシーンをキープして、<span class="button-name">「書き出しへ進む →」</span>を押します。</li><li>場面数・長さ・設定を確認して書き出します。処理中はSafariなどのアプリ画面を開いたままにします。</li><li><span class="button-name">「完成した動画を保存・共有」</span>から保存します。iPhoneでは共有メニューで「ビデオを保存」や「ファイルに保存」を選びます。</li><li>編集を変えた場合は<span class="button-name">「変更を反映して再書き出し」</span>を押します。完成済み動画の保存・共有は繰り返し使えます。</li></ol>
+<ol><li>採用するシーンをキープして、<span class="button-name">「書き出しへ進む →」</span>を押します。</li><li>場面数・長さ・設定を確認し、「ハイライト動画を作成する」を押します。処理中はSafariなどのアプリ画面を開いたままにします。</li><li><span class="button-name">「完成した動画を保存・共有」</span>から保存します。iPhoneでは共有メニューで「ビデオを保存」や「ファイルに保存」を選びます。</li><li>編集を変えた場合は<span class="button-name">「変更を反映して再書き出し」</span>を押します。完成済み動画の保存・共有は繰り返し使えます。</li></ol>
+<figure><img src="./assets/guide/06-export.png" alt="採用するシーンを確認し、動画を書き出す画面" loading="lazy"><figcaption>キープ済みのシーンからMP4を書き出す</figcaption></figure>
 <p>YouTube URLだけではMP4を作成できません。YouTubeモードでMP4も必要な場合は、各試合の「MP4用の元動画（任意）」に、YouTubeと同じ開始位置・長さの元動画を指定してください。</p>
 <h3>Highlight Studio（HS）で編集を続ける場合</h3><p>「HS向け編集データを書き出す（JSON）」から、切り取り時刻などの編集情報を保存できます。JSONには元動画は含まれません。編集を引き継ぐ相手には、必要な元動画も別途共有してください。</p>
 </section>
@@ -88,5 +105,5 @@ figure{margin:22px 0}figure img{display:block;width:min(100%,390px);height:auto;
 <details><summary>MP4作成が止まる／保存できない</summary><p>アプリを表示したまま、短いシーン・少ない件数で試してください。端末や動画形式によってMP4作成に対応しない場合があります。完成後は「動画を別タブで開く」が表示されていれば利用できます。YouTube共有が使える動画なら、短い共有リンクも選べます。</p></details>
 </section>
 <p><a class="cta" href="./" target="_blank" rel="noopener">PeakStampを開く ↗</a></p><p class="small">すでに編集中なら、新しく開き直さず元のアプリのタブへ戻ってください。</p>
-</main><footer>PEAKSTAMP · Shoot Sunday<br>2026年11月16日時点の仕様に合わせた操作ガイドです。<br><a href="#">ページの先頭へ ↑</a></footer>
+</main><footer>PEAKSTAMP · Shoot Sunday<br>2026年12月5日時点の仕様に合わせた操作ガイドです。<br><a href="#">ページの先頭へ ↑</a></footer>
 </body></html>
