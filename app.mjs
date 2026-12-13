@@ -1,3 +1,4 @@
+import {initResume} from './resume.mjs';
 import {primaryHighlight,sceneInReviewTab,highlightKindLabel} from './highlight-priority.mjs?v=labels1';
 import {saveHighlightHistory,restoreHighlightHistory,hydrateHighlightHistory,hasHighlightResults} from './highlight-history.mjs?v=one-tap1';
 import {initYouTubeMirror} from './youtube-mirror-ui.mjs?v=short1';
@@ -78,6 +79,7 @@ const advancedTools=$('advancedTools');
 for(const node of [$('geminiCalloutPanel'),document.querySelector('.extra-analysis-tools')]){
  if(node)advancedTools.append(node);
 }
+let resume;
 const workflow=initWorkflowSteps({
  hasMedia:()=>state.sources.length>0,
  hasReview:()=>state.sources.some(src=>Boolean(
@@ -85,7 +87,8 @@ const workflow=initWorkflowSteps({
   createGoalDrafts(src,window.localStorage).items.length
  )),
  hasExport:()=>state.sources.some(src=>src.candidates?.some(item=>item.enabled===true)),
- onChange:()=>{
+ onChange:stage=>{
+  resume?.stage(stage);
   // Moving among steps must not delete any File/Blob URLs, edit ranges or AI
   // metadata. Pause only conflicting decoders.
   closeInlinePreview();
@@ -235,6 +238,7 @@ function busy(value) {
   refreshGeminiPrimary(state);
 }
 function syncSources({skipGoalReviewRefresh=false}={}) {
+  resume?.sync();
   closeInlinePreview();
   // Existing single-video controls still point to the first file.
   const first = state.sources[0] || null;
@@ -437,9 +441,9 @@ function renderSourceList() {
     return card;
   }));
 }
-function chooseFiles(files, append = false) {
+function chooseFiles(files, append = false, restoring = false) {
   if (state.working || state.exporting || state.geminiProcessing || !files?.length) return;
-  const incoming = sortFilesByFilename(Array.from(files).filter(file =>
+  const incoming = restoring ? files : sortFilesByFilename(Array.from(files).filter(file =>
     /\.(mp4|mov|m4v)$/i.test(file.name)||/^video\//.test(file.type)));
   if (!incoming.length) {
     error('loadError','動画ファイル（MOV / MP4）を選んでください。');
@@ -451,7 +455,7 @@ function chooseFiles(files, append = false) {
     sceneReplayMedia.dispose();
     state.sources.forEach(source => URL.revokeObjectURL(source.objectUrl));
     state.sources = [];
-    sourceOrderWasManuallyChanged=false;
+    sourceOrderWasManuallyChanged=restoring;
   }
   const seen = new Set(state.sources.map(s =>
     s.file.name + ':' + s.file.size + ':' + s.file.lastModified));
@@ -2428,3 +2432,6 @@ if(youtubeMode){
   document.body.prepend(notice);
  });
 }
+
+if (youtubeMode) $('resumePanel').hidden = true;
+else resume=initResume(state,workflow,files=>chooseFiles(files,false,true));
