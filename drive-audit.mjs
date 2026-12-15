@@ -6,12 +6,14 @@ if(document.body.dataset.ssAnalysis==='staging' && typeof globalThis.crypto?.ran
 function install(){
  const get=id=>document.getElementById(id);
  const opt=get('auditOpt'),test=get('auditTest'),status=get('auditStatus');
+ const report=get('auditReport');
  const pref='ps-drive-v1:device', prefix='ps-drive-v1:pending:';
  const session=crypto.randomUUID();
  let busy=false;
  function refresh(){
   opt.checked=Boolean(localStorage.getItem(pref));
   test.disabled=!opt.checked||busy;
+  if(report)report.disabled=test.disabled;
  }
  function pending(){
   return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort();
@@ -54,17 +56,22 @@ function install(){
    if(!validEvent(row))return;
    const keys=pending();
    while(keys.length>=100)localStorage.removeItem(keys.shift());
-   localStorage.setItem(prefix+row.at+':'+row.id,JSON.stringify(row));
+   const key=prefix+row.at+':'+row.id;
+   localStorage.setItem(key,JSON.stringify(row));
    status.textContent='送信待ち '+(keys.length+1)+'件';
+   return key;
   }catch{status.textContent='端末に記録できませんでした';}
  }
- async function flush(){
+ async function flush(priority){
   if(busy)return;
   busy=true;
   try{
    refresh();
    if(!opt.checked)return;
-   const keys=pending().slice(0,25);
+   const queue=pending();
+   const reporting=typeof priority==='string' && queue.includes(priority);
+   const keys=reporting?queue.slice(-25):queue.slice(0,25);
+   if(reporting&&!keys.includes(priority))keys[0]=priority;
    if(!keys.length)return;
    const code=get('geminiMainAccess')?.value.trim();
    if(!code){status.textContent='送信待ち。PSアクセスコードを入力してください';return;}
@@ -79,7 +86,7 @@ function install(){
    if(result.status===401){status.textContent='PSアクセスコードを確認してください';return;}
    if(!result.ok || (await result.json()).ok!==true)throw Error();
    keys.forEach(k=>localStorage.removeItem(k));
-   status.textContent='保存済み '+keys.length+'件・送信待ち '+pending().length+'件';
+   status.textContent=(reporting?'不具合を報告しました。':'')+'保存済み '+keys.length+'件・送信待ち '+pending().length+'件';
   }catch{status.textContent='保存未確認。次回再送します';}
   finally{
    busy=false;
@@ -102,6 +109,11 @@ function install(){
    }
    refresh();
   }catch{status.textContent='端末の保存設定を確認してください';}
+ };
+ if(report)report.onclick=()=>{
+  if(report.disabled||!window.confirm('不具合の発生時刻と直近の未送信ログを管理者に送りますか？'))return;
+  const key=record('BUG_REPORT');
+  if(key)flush(key);
  };
  test.onclick=()=>{record('MANUAL_TEST');flush();};
  for(const [id,action] of Object.entries({geminiMainRun:'AI_CLICK',geminiMainBatch:'AI_BATCH_CLICK',

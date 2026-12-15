@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 test('TEST opt-in, offline retry, opt-out and production disabled',async()=>{
  const source=readFileSync(new URL('../drive-audit.mjs',import.meta.url),'utf8').replace(/^import .*;/,'');
  const {actions,validEvent}=await import('../audit-events.mjs');
- const ui={auditOpt:{},auditTest:{},auditStatus:{},driveAudit:{hidden:true},geminiMainAccess:{value:'fake'}};
+ const ui={auditReport:{},auditOpt:{},auditTest:{},auditStatus:{},driveAudit:{hidden:true},geminiMainAccess:{value:'fake'}};
  const storage=Object.create({getItem(k){return this[k]},setItem(k,v){this[k]=v},removeItem(k){delete this[k]}});
  let tick,ok=false;
  const calls=[];
@@ -39,7 +39,12 @@ test('TEST opt-in, offline retry, opt-out and production disabled',async()=>{
  assert.equal(calls.length,2);
  assert.equal(calls[0],calls[1]);
  assert.equal(Object.keys(storage).length,1);
+ context.window.confirm=()=>true;
+ ui.auditReport.onclick();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(JSON.parse(calls.at(-1)).at(-1).action,"BUG_REPORT");
  ui.auditOpt.checked=false;
  ui.auditOpt.onchange();
+ assert.equal(ui.auditReport.disabled,true);
  assert.equal(Object.keys(storage).length,0);
 });

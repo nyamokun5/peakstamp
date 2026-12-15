@@ -5,7 +5,7 @@ module.exports=async function audit(req,res){
  const reply=status=>res.status(status).json({ok:status===200});
  res.setHeader('Cache-Control','private, no-store');
  res.setHeader('Vary','Origin');
- if(req.headers.origin!==origin || (process.env.VERCEL_ENV && process.env.VERCEL_ENV!=='preview'))return reply(403);
+ if(req.headers.origin!==origin || (process.env.VERCEL_ENV && (process.env.VERCEL_ENV!=='preview'||process.env.VERCEL_GIT_COMMIT_REF!=='staging')))return reply(403);
  res.setHeader('Access-Control-Allow-Origin',origin);
  res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');
  res.setHeader('Access-Control-Allow-Headers','content-type, x-peakstamp-access');

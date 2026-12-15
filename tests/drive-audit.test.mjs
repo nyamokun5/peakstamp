@@ -6,7 +6,7 @@ test('TEST audit refuses extra fields, gates access and requires storage acknowl
  const old=globalThis.fetch;
  const env=process.env;
  try{
-  process.env={...env,VERCEL_ENV:'preview',PEAKSTAMP_ACCESS_CODE:'fixture-access',AUDIT_SECRET:'s'.repeat(64),AUDIT_GAS_URL:'https://script.google.com/macros/s/test/exec'};
+  process.env={...env,VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'staging',PEAKSTAMP_ACCESS_CODE:'fixture-access',AUDIT_SECRET:'s'.repeat(64),AUDIT_GAS_URL:'https://script.google.com/macros/s/test/exec'};
   const row={id:randomUUID(),device:randomUUID(),session:randomUUID(),at:Date.now(),action:'KEEP'};
   const send=(r,code='fixture-access')=>audit({method:'POST',body:[r],headers:{origin:'https://peakstamp-ss-stage-nyamokun5.pages.dev','content-type':'application/json','x-peakstamp-access':code}},{setHeader(){},status:n=>({json:()=>n})});
   let saved=false,calls=0;
@@ -24,6 +24,8 @@ test('TEST audit refuses extra fields, gates access and requires storage acknowl
   assert.equal(await send(row),502);
   saved=true;
   assert.equal(await send(row),200);
+  process.env.VERCEL_GIT_COMMIT_REF='other';
+  assert.equal(await send(row),403);
   process.env.VERCEL_ENV='production';
   assert.equal(await send(row),403);
  }finally{globalThis.fetch=old;process.env=env;}

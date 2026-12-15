@@ -540,7 +540,9 @@
     </section>
     <details id="driveAudit" hidden><summary>操作ログ（試験版）</summary>
       <label><input type="checkbox" id="auditOpt" autocomplete="off">操作履歴を管理者のGoogle Driveに送信する</label>
-      <p>不具合調査用に操作・日時・画面・ブラウザと作業のランダムID、OSとブラウザの種類・主要バージョン、アプリ版、通信状態、動画の本数・合計容量、解析した動画の長さ・候補数、処理時間・進捗・エラー種別を記録します。未送信は最大100件。オフにすると未送信分を破棄します。送信済みは管理者が削除するまで残ります。</p>
+      <p>不具合調査用に操作・日時・画面・ブラウザと作業のランダムID、OSとブラウザの種類・主要バージョン、アプリ版、通信状態、動画の本数・合計容量、解析した動画の長さ・候補数、処理時間・進捗・エラー種別を記録します。未送信は最大100件。オフにすると未送信分を破棄します。送信済みは管理者が設定した保存期限または手動削除まで残ります。</p>
+      <button id="auditReport" type="button" class="whisper-run" disabled>この時点の不具合を報告</button>
+      <p class="fine-print">記録をオンにすると報告できます。発生時刻に印を付けて管理者に知らせます。動画・入力文は送りません。</p>
       <button id="auditTest" type="button">テスト記録を追加して送信</button><output id="auditStatus" role="status"></output>
     </details>
     <script type="module" src="drive-audit.mjs"></script>
