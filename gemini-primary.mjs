@@ -1,3 +1,6 @@
+function auditDecision(action){
+ globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:action}));
+}
 import {sourceDisplayName} from './match-label.mjs?v=match1';
 /**
  * Primary Gemini-only workflow: local MOV -> streamed PCM WAV -> authenticated API
@@ -529,14 +532,17 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
  };
  const run=async force=>{
   const source=selectedSource(state);
-  if(!source||processing||state.working||state.exporting||state.geminiProcessing)return;
+  if(!source)return auditDecision('AI_SKIPPED');
+  if(processing||state.working||state.exporting||state.geminiProcessing)return auditDecision('AI_BUSY');
   const access=force?$('geminiMainAccess').value.trim():verifyAccess([source]);
-  if(access===null)return;
+  if(access===null)return auditDecision('AI_BLOCKED');
   // Force refresh requires network access even if the old answer is cached.
   if(force && (!API_ENDPOINT||!access||!$('geminiMainConsent').checked)){
+   auditDecision('AI_BLOCKED');
    status('再解析にはAPIアクセスコードと音声送信の同意が必要です。');
    return;
   }
+  if(force)auditDecision('AI_REANALYSIS');
   const id=++generation;
   inBatch=false;
   eta.start([source],{cached:src=>!force&&!!cachedResult(src)});
@@ -572,10 +578,11 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
  const runBatch=async()=>{
   const forceAll=document.querySelector('input[name="geminiBatchMode"]:checked')?.value==='all';
   const videos=candidates(state).slice();
-  if(!videos.length)return;
-  if(processing||state.working||state.exporting||state.geminiProcessing)return;
+  if(!videos.length)return auditDecision('AI_SKIPPED');
+  if(processing||state.working||state.exporting||state.geminiProcessing)return auditDecision('AI_BUSY');
   const pending=videos.filter(src=>!(src.analysisEngine==='gemini'&&src.bins?.length));
   if(!pending.length&&!forceAll){
+   auditDecision('AI_CACHE_REUSED');
    status('選んだ動画はすべてGemini解析済みです。');
    // Reusing fully analyzed local videos is still a completed analysis flow.
    // Show the next-action dialog instead of leaving first-time testers stuck.
@@ -583,8 +590,9 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
    return;
   }
   const access=verifyAccess(forceAll?videos:pending);
-  if(access===null)return;
+  if(access===null)return auditDecision('AI_BLOCKED');
   const id=++generation;
+  if(forceAll)auditDecision('AI_REANALYSIS');
   const cancelled=()=>id!==generation;
    globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:{action:'BATCH_START',count:videos.length}}));
   inBatch=true;
