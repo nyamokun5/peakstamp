@@ -68,6 +68,11 @@ export async function buildStagingSite(destination=path.join(root,'dist')){
   JSON.stringify({environment:'STAGING ONLY',
    commit_sha:/^[0-9a-f]{40}$/i.test(releaseId)?releaseId.toLowerCase():null})+'\n');
 
+ if(/^[0-9a-f]{40}$/i.test(releaseId)){
+  const page=path.join(destination,'index.html');
+  const html=await readFile(page,'utf8');
+  await writeFile(page,html.replace('<body data-ss-analysis="staging">','<body data-ss-analysis="staging" data-audit-release="'+releaseId.toLowerCase().slice(0,12)+'">'));
+ }
  const built=await readFile(path.join(destination,'sposched-review.html'),'utf8');
  if(built.includes(prodHost))throw Error('Unsafe TEST build: production URL leaked');
  return destination;

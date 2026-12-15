@@ -512,6 +512,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
    alive();
    progressUI.finalizing();
    const summary=await commitResults({source,parsed,audio:{durationSeconds:duration},decoded,answer,fromCache:!!cache,batch});
+   globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:{action:'VIDEO_ANALYZED',seconds:duration,count:summary?.candidates}}));
    alive();
    progressUI.complete();
    setCurrentEta('この動画の解析は完了しました');
@@ -546,6 +547,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
   abortController=new AbortController();
   setGeminiWorking(true);
   let finished=false,failure='';
+   globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:'AI_START'}));
   try{
    finished=Boolean(await analyzeOne({source,access,id,signal:abortController.signal,force}));
   }catch(e){
@@ -563,6 +565,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
    setGeminiWorking(false);
    abortController=null;
    eta.clear();
+   globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:finished?'AI_OK':'AI_ERROR'}));
    if(id===generation)onComplete({success:finished,error:failure,failures:finished?0:1});
   }
  };
@@ -583,6 +586,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
   if(access===null)return;
   const id=++generation;
   const cancelled=()=>id!==generation;
+   globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:{action:'BATCH_START',count:videos.length}}));
   inBatch=true;
   eta.start(videos,{
    finished:src=>!forceAll&&src.analysisEngine==='gemini'&&!!src.bins?.length,
@@ -636,7 +640,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
     }
    }
   }catch(e){
-    window.dispatchEvent(new CustomEvent('ps-audit',{detail:'BATCH_ERRORS'}));
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:{action:'BATCH_ERRORS',error:e?.name}}));
    outcome={success:false,failures:videos.length,error:e?.message||String(e)};
    status('解析失敗：'+outcome.error);
    progressUI.fail('一括解析が完了しませんでした');

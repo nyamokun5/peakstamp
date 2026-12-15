@@ -1844,6 +1844,7 @@ let ssProgressActive=false;
 async function followSSRegistration(initial,{continueSecond=null,verifyInputs=()=>{}}={}){
  if(ssProgressActive)throw Error('登録結果を確認中です');
  ssProgressActive=true;
+   globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:'SS_FOLLOW'}));
  const status=$('ssInlineStatus'),inspectButton=$('ssInlineInspect');
  const eventId=initial.event_id;
  const verifyCurrent=()=>{
@@ -1859,6 +1860,7 @@ async function followSSRegistration(initial,{continueSecond=null,verifyInputs=()
    inspect:id=>ssNames.inspectBatch(id),refreshOfficial:id=>ssNames.refreshOfficial(id),verifyCurrent,continueSecond,
    onStatus:message=>{status.textContent=message;},
    onComplete:(job,official)=>{
+   globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:'SS_VERIFIED'}));
     status.style.whiteSpace='pre-wrap';
     status.textContent='TESTへの登録が完了しました（4試合）\n'+official.matches.map(m=>
      '第'+m.seq+'試合：'+m.leftTeam+' '+m.leftScore+'–'+m.rightScore+' '+m.rightTeam+' ✓').join('\n');
@@ -1894,6 +1896,9 @@ async function followSSRegistration(initial,{continueSecond=null,verifyInputs=()
     controls.append(feedback);status.after(controls);
    }
   });
+ }catch(error){
+  globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:'SS_UNCONFIRMED'}));
+  throw error;
  }finally{ssProgressActive=false;if(inspectButton)inspectButton.disabled=false;}
 }
 $('ssInlineHistory')?.addEventListener('click',()=>$('ssInlineInspect')?.click());

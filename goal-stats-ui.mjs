@@ -158,8 +158,12 @@ export function initGoalStatsReview(state,{onUpdate=()=>{},onSourceReady=()=>{},
   seekTo(mounted||entry,{autoplay});
   if(scroll)(viewer.hidden?panel:viewer).scrollIntoView({behavior:'smooth',block:'start'});
  }
- function write(source,items){
-  if(!saveGoalDrafts(source,cache(),items))
+ function write(source,items,action){
+  if(saveGoalDrafts(source,cache(),items)){
+   if(action)globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:action}));
+   return true;
+  }
+  globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:'GOAL_SAVE_ERROR'}));
    say('端末に自動保存できませんでした。空き容量などを確認し、JSONも保存してください。');
  }
  // Never overwrite recently edited ranges/crop using a stale button snapshot.
@@ -189,7 +193,8 @@ export function initGoalStatsReview(state,{onUpdate=()=>{},onSourceReady=()=>{},
   }
   if(item.status==='confirmed'){item.status='draft';item.confirmedAt=null;}
   const items=goalData(source).items.map(x=>x.id===item.id?item:x);
-  write(source,items);
+  write(source,items,name==='goalTimeSeconds'?'GOAL_TIME_EDIT':name==='scorer'?'GOAL_SCORER_EDIT':
+   name==='assist'||name==='assistStatus'?'GOAL_ASSIST_EDIT':'GOAL_EDIT');
   if(item.videoDecision==='kept')onClipEdit(source,item);
   render();
  }
@@ -201,7 +206,7 @@ export function initGoalStatsReview(state,{onUpdate=()=>{},onSourceReady=()=>{},
   }
   // Persist before reconciling, so re-renders (including reanalysis) honor it.
   item.videoDecision=decision;
-  write(source,goalData(source).items.map(x=>x.id===item.id?item:x));
+  const saved=write(source,goalData(source).items.map(x=>x.id===item.id?item:x));
   const ok=decision==='kept'?onKeepClip(source,item):onRejectClip(source,item);
   if(!ok){
    item.videoDecision=previous;
@@ -209,6 +214,7 @@ export function initGoalStatsReview(state,{onUpdate=()=>{},onSourceReady=()=>{},
    say('動画の判定を保存できませんでした。動画を再読み込みしてください。');
    render();return;
   }
+  if(saved)globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:decision==='kept'?'GOAL_KEEP':'GOAL_REJECT'}));
   // Keep automatic navigation for still-unjudged goals. After revisiting
   // already judged clips, reaching the LAST goal and judging it again must
   // also offer the choice of review-again / highlight review.
@@ -741,7 +747,7 @@ export function initGoalStatsReview(state,{onUpdate=()=>{},onSourceReady=()=>{},
   }
   const record=makeManualGoal(Math.round(at*10)/10,source,cache());
   const data=goalData(source);
-  data.items.push(record);write(source,data.items);
+  data.items.push(record);write(source,data.items,'GOAL_ADD');
   activeKey=goalSourceKey(source)+'::'+record.id;
   refresh();
   const row=queue().find(x=>x.key===activeKey);
@@ -776,7 +782,7 @@ export function initGoalStatsReview(state,{onUpdate=()=>{},onSourceReady=()=>{},
    say('ゴール時刻が不正です。例：06:14.2、374.2');return;
   }
   const data=goalData(src),record=makeManualGoal(Math.round(seconds*10)/10,src,cache());
-  data.items.push(record);write(src,data.items);
+  data.items.push(record);write(src,data.items,'GOAL_ADD');
   activeKey=goalSourceKey(src)+'::'+record.id;
   const mounted=render();if(mounted)seekTo(mounted,{autoplay:false});
   viewer.scrollIntoView({behavior:'auto',block:'start'});

@@ -176,7 +176,8 @@ export function initMontageEditor(state,{onComplete=()=>{},onFailure=()=>{}}={})
     cancelRequested = false;
     displayError('');
     setWorking(true);
-    window.dispatchEvent(new CustomEvent('ps-audit',{detail:'EXPORT_START'}));
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:{action:'EXPORT_START',count:plan.length}}));
+    let lastProgress=0;
     notify('動画の準備中…', 0);
     try {
       const blob = await exportMontage({
@@ -185,7 +186,14 @@ export function initMontageEditor(state,{onComplete=()=>{},onFailure=()=>{}}={})
         font: $('titleFont').value, titleSize: Number($('titleSize').value),
         intro:getIntroConfiguration(),
         isCancelled: () => cancelRequested,
-        onProgress: notify,
+        onProgress(message,percent){
+          notify(message,percent);
+          const step=Math.floor(percent/25)*25;
+          if(step>lastProgress && step<100){
+            lastProgress=step;
+            globalThis.dispatchEvent?.(new CustomEvent('ps-audit',{detail:{action:'EXPORT_PROGRESS',percent:step}}));
+          }
+        },
       });
       if (cancelRequested) throw new Error('書き出しを中止しました。');
       if (!blob || blob.size < 1024) throw new Error('MP4の生成結果が空です。');
@@ -212,7 +220,7 @@ export function initMontageEditor(state,{onComplete=()=>{},onFailure=()=>{}}={})
       onComplete();
     } catch (err) {
       $('montageProgress').hidden = true;
-    window.dispatchEvent(new CustomEvent('ps-audit',{detail:cancelRequested?'EXPORT_CANCEL':'EXPORT_ERROR'}));
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:{action:cancelRequested?'EXPORT_CANCEL':'EXPORT_ERROR',error:err?.name}}));
       const message=formatExportFailure(err);
       displayError(message);
       if(!cancelRequested)onFailure(message);
