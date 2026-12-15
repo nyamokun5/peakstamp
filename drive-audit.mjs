@@ -1,5 +1,7 @@
 import {actions,validEvent} from './audit-events.mjs';
-if(document.body.dataset.ssAnalysis==='staging')install();
+if(document.body.dataset.ssAnalysis==='staging' && typeof globalThis.crypto?.randomUUID==='function'){
+ try{install();}catch{ /* Storage unavailable. Leave the optional controls hidden. */ }
+}
 
 function install(){
  const get=id=>document.getElementById(id);
