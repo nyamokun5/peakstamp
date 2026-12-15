@@ -9,10 +9,17 @@ function install(){
  const report=get('auditReport');
  const pref='ps-drive-v1:device', prefix='ps-drive-v1:pending:';
  const session=crypto.randomUUID();
- let busy=false;
+ const notice=get('auditNotice'),choice='ps-drive-v3:choice';
+ let busy=false,timer;
+ function enabled(){
+  return localStorage.getItem(choice)!=='off' && localStorage.getItem(pref);
+ }
  function refresh(){
-  opt.checked=Boolean(localStorage.getItem(pref));
-  test.disabled=!opt.checked||busy;
+  opt.checked=Boolean(enabled());
+  get('auditState').textContent=opt.checked?' · オン':' · 停止中';
+  notice.hidden=!opt.checked||localStorage.getItem(choice)==='on';
+  if(!opt.checked)status.textContent='停止中';
+  test.disabled=!opt.checked||busy||!notice.hidden;
   if(report)report.disabled=test.disabled;
  }
  function pending(){
@@ -23,7 +30,7 @@ function install(){
  function record(action,metrics={}){
 
   try{
-   const device=localStorage.getItem(pref);
+   const device=enabled();
    if(!device||!actions.has(action))return;
    const at=Date.now();
    const screen=document.body.dataset.psStage;
@@ -67,7 +74,7 @@ function install(){
   busy=true;
   try{
    refresh();
-   if(!opt.checked)return;
+   if(!opt.checked||!notice.hidden)return;
    const queue=pending();
    const reporting=typeof priority==='string' && queue.includes(priority);
    const keys=reporting?queue.slice(-25):queue.slice(0,25);
@@ -93,23 +100,40 @@ function install(){
    try{refresh();if(!opt.checked)status.textContent='停止中';}catch{}
   }
  }
- refresh();
+ function dismiss(){
+  if(!enabled()||notice.hidden)return;
+  localStorage.setItem(choice,'on');
+  refresh();
+  flush();
+ }
+ function schedule(){
+  clearTimeout(timer);
+  if(!notice.hidden&&!document.hidden)timer=setTimeout(dismiss,60000);
+ }
+ get('auditDismiss').onclick=dismiss;
+ get('auditStop').onclick=()=>{opt.checked=false;opt.onchange()};
  get('driveAudit').hidden=false;
  opt.onchange=()=>{
   try{
    if(opt.checked){
     localStorage.setItem(pref,crypto.randomUUID());
+    localStorage.setItem(choice,'on');
     record('OPEN');
    }else{
     localStorage.removeItem(pref);
+    pending().forEach(k=>localStorage.removeItem(k));
+    localStorage.setItem(choice,'off');
     active=null;
     try{sessionStorage.removeItem(mark);}catch{}
-    pending().forEach(k=>localStorage.removeItem(k));
     status.textContent='停止中';
    }
-   refresh();
+   refresh();schedule();
   }catch{status.textContent='端末の保存設定を確認してください';}
  };
+ if(localStorage.getItem(choice)===null&&!localStorage.getItem(pref)){
+  localStorage.setItem(pref,crypto.randomUUID());
+ }
+ refresh();schedule();
  if(report)report.onclick=()=>{
   if(report.disabled||!window.confirm('不具合の発生時刻と直近の未送信ログを管理者に送りますか？'))return;
   const key=record('BUG_REPORT');
@@ -124,7 +148,7 @@ function install(){
   if(files.length)record('FILES_SELECTED',{count:files.length,mb:files.reduce((n,f)=>n+f.size,0)/1048576});},true);
  window.addEventListener('ps-audit',e=>typeof e.detail==='string'?record(e.detail):record(e.detail?.action,e.detail));
  window.addEventListener('error',()=>record('JS_ERROR'));
- window.addEventListener('storage',e=>{if(e.key===pref)refresh();});
+ window.addEventListener('storage',e=>{if(!e.key||e.key===pref||e.key===choice){refresh();schedule()}});
  window.addEventListener('online',()=>{record('ONLINE');flush();});
  window.addEventListener('offline',()=>record('OFFLINE'));
  try{
@@ -132,7 +156,7 @@ function install(){
   sessionStorage.removeItem(mark);
   if(last && last.device===localStorage.getItem(pref))record(last.kind==='EXPORT'?'EXPORT_INCOMPLETE':'AI_INCOMPLETE');
  }catch{}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+ document.addEventListener('visibilitychange',()=>{schedule();if(document.hidden)flush();});
  setInterval(flush,60000);
  record('OPEN');
  flush();

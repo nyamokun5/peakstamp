@@ -2,23 +2,39 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-test('TEST opt-in, offline retry, opt-out and production disabled',async()=>{
+test('TEST default on, offline retry, opt-out and production disabled',async()=>{
  const source=readFileSync(new URL('../drive-audit.mjs',import.meta.url),'utf8').replace(/^import .*;/,'');
  const {actions,validEvent}=await import('../audit-events.mjs');
- const ui={auditReport:{},auditOpt:{},auditTest:{},auditStatus:{},driveAudit:{hidden:true},geminiMainAccess:{value:'fake'}};
- const storage=Object.create({getItem(k){return this[k]},setItem(k,v){this[k]=v},removeItem(k){delete this[k]}});
- let tick,ok=false;
+ const ui={auditNotice:{},auditState:{},auditStop:{},auditDismiss:{},auditReport:{},auditOpt:{},auditTest:{},auditStatus:{},driveAudit:{hidden:true},geminiMainAccess:{value:'fake'}};
+ const storage=Object.create({getItem(k){return this[k]??null},setItem(k,v){this[k]=v},removeItem(k){delete this[k]}});
+ let tick,start,ok=false;
  const calls=[];
  function storageMock(){return Object.create(Object.getPrototypeOf(storage))}
  const listeners={};
  const context={actions,validEvent,crypto,AbortSignal,localStorage:storage,
   sessionStorage:storageMock(),window:{addEventListener(k,fn){listeners[k]=fn}},document:{body:{dataset:{}},getElementById:id=>ui[id],addEventListener(){}},
-  setInterval(fn){tick=fn},fetch:async(url,opts)=>{calls.push(opts.body);return Response.json({ok})}};
+  clearTimeout(){},setTimeout(fn){start=fn},setInterval(fn){tick=fn},fetch:async(url,opts)=>{calls.push(opts.body);return Response.json({ok})}};
  vm.runInNewContext(source,context);
  assert.equal(tick,undefined);
  context.document.body.dataset.ssAnalysis='staging';
  vm.runInNewContext(source,context);
- assert.equal(Object.keys(storage).length,0);
+ assert.equal(ui.auditOpt.checked,true);
+ assert.equal(ui.auditNotice.hidden,false);
+ await tick();
+ assert.equal(calls.length,0);
+ ui.auditStop.onclick();
+ vm.runInNewContext(source,context);
+ assert.equal(ui.auditOpt.checked,false);
+ await tick();
+ assert.equal(calls.length,0);
+ delete storage['ps-drive-v3:choice'];
+ vm.runInNewContext(source,context);
+ start();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls.length,1);
+ calls.length=0;
+ ui.auditOpt.checked=false;
+ ui.auditOpt.onchange();
  ui.auditOpt.checked=true;
  ui.auditOpt.onchange();
  listeners['ps-audit']({detail:{action:'VIDEO_ANALYZED',count:4,seconds:123.4,name:'private.mov'}});
@@ -38,7 +54,7 @@ test('TEST opt-in, offline retry, opt-out and production disabled',async()=>{
  await tick();
  assert.equal(calls.length,2);
  assert.equal(calls[0],calls[1]);
- assert.equal(Object.keys(storage).length,1);
+ assert.equal(Object.keys(storage).length,2);
  context.window.confirm=()=>true;
  ui.auditReport.onclick();
  await new Promise(resolve=>setImmediate(resolve));
@@ -46,5 +62,6 @@ test('TEST opt-in, offline retry, opt-out and production disabled',async()=>{
  ui.auditOpt.checked=false;
  ui.auditOpt.onchange();
  assert.equal(ui.auditReport.disabled,true);
- assert.equal(Object.keys(storage).length,0);
+ assert.deepEqual(Object.keys(storage),['ps-drive-v3:choice']);
+ assert.equal(storage['ps-drive-v3:choice'],'off');
 });
