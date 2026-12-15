@@ -10,7 +10,7 @@ function install(){
  const pref='ps-drive-v1:device', prefix='ps-drive-v1:pending:';
  const session=crypto.randomUUID();
  const notice=get('auditNotice'),choice='ps-drive-v3:choice';
- let busy=false,timer;
+ let busy=false,timer,shown=false;
  function enabled(){
   return localStorage.getItem(choice)!=='off' && localStorage.getItem(pref);
  }
@@ -106,10 +106,19 @@ function install(){
   refresh();
   flush();
  }
+ const guide=get('firstRunOverlay');
+ function canRead(){
+  if(document.hidden||notice.hidden||guide&&!guide.hidden)return false;
+  const box=get('auditStop').getBoundingClientRect?.();
+  if(!box||(box.top>=0&&box.bottom<=window.innerHeight))shown=true;
+  return shown;
+ }
  function schedule(){
   clearTimeout(timer);
-  if(!notice.hidden&&!document.hidden)timer=setTimeout(dismiss,60000);
+  if(canRead())timer=setTimeout(()=>{if(canRead())dismiss()},60000);
  }
+ if(guide)new MutationObserver(schedule).observe(guide,{attributes:true,attributeFilter:['hidden']});
+ if(typeof IntersectionObserver==='function')new IntersectionObserver(schedule,{threshold:1}).observe(get('auditStop'));
  get('auditDismiss').onclick=dismiss;
  get('auditStop').onclick=()=>{opt.checked=false;opt.onchange()};
  get('driveAudit').hidden=false;
