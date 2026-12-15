@@ -620,6 +620,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
     failures:result.failures.length,
     error:result.failures.map(f=>f.name+'：'+f.error).join(' ／ ')};
    activeBatchStep=null;
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:result.cancelled?'BATCH_CANCEL':result.failures.length?'BATCH_ERRORS':'BATCH_COMPLETE'}));
    if(result.cancelled){
     status('一括解析を中止しました。'+result.processed+'/'+result.total+
       '本は処理済みです。成功区間は再利用できます。');
@@ -635,6 +636,7 @@ export function initGeminiPrimary(state,{decodeAudio,commitResults,onComplete=()
     }
    }
   }catch(e){
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:'BATCH_ERRORS'}));
    outcome={success:false,failures:videos.length,error:e?.message||String(e)};
    status('解析失敗：'+outcome.error);
    progressUI.fail('一括解析が完了しませんでした');

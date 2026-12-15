@@ -176,6 +176,7 @@ export function initMontageEditor(state,{onComplete=()=>{},onFailure=()=>{}}={})
     cancelRequested = false;
     displayError('');
     setWorking(true);
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:'EXPORT_START'}));
     notify('動画の準備中…', 0);
     try {
       const blob = await exportMontage({
@@ -207,9 +208,11 @@ export function initMontageEditor(state,{onComplete=()=>{},onFailure=()=>{}}={})
         ? '下の「MP4をダウンロード」で保存してください。'
         : '「iPhoneに保存・共有」をタップして保存先を選んでください。';
       $('hsJsonReminder').hidden=false;
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:'EXPORT_OK'}));
       onComplete();
     } catch (err) {
       $('montageProgress').hidden = true;
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:cancelRequested?'EXPORT_CANCEL':'EXPORT_ERROR'}));
       const message=formatExportFailure(err);
       displayError(message);
       if(!cancelRequested)onFailure(message);

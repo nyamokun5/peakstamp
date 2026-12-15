@@ -538,6 +538,12 @@
       </section>
       <p class="fine-print">動画・音声は端末内で処理し、PeakStampのサーバーには送信しません。最初は30秒ほどの素材で試してください。iPhoneのOS・動画形式によってはMP4の書き出しに対応しない場合があります。長時間の処理中はSafariを閉じないでください。</p>
     </section>
+    <details id="driveAudit" hidden><summary>操作ログ（試験版）</summary>
+      <label><input type="checkbox" id="auditOpt" autocomplete="off">操作履歴を管理者のGoogle Driveに送信する</label>
+      <p>不具合調査用に操作の種類・日時・ブラウザと作業ごとのランダムIDを記録します。未送信は最大100件。オフにすると未送信分を破棄します。送信済みは管理者が削除するまで残ります。</p>
+      <button id="auditTest" type="button">テスト記録を追加して送信</button><output id="auditStatus" role="status"></output>
+    </details>
+    <script type="module" src="drive-audit.mjs"></script>
     <footer><strong>PEAKSTAMP</strong><span>Enjoy the game. Capture the moment.</span>
             <details class="compact-details share-details">
         <summary>LINEでアプリを共有</summary>

@@ -768,6 +768,7 @@ function nextSceneAfter(current,{wasUnjudged=false}={}) {
 }
 function decideReview(source,item,decision) {
   const previous=judgeScene(item,decision);
+    window.dispatchEvent(new CustomEvent('ps-audit',{detail:decision==='kept'?'KEEP':'REJECT'}));
   if(decision==='rejected') {
     lastRejected={item,source,previous};
     showUndoReview('「'+(item.title||'シーン')+'」を不採用にしました');

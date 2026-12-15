@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,createHmac} from 'node:crypto';
+import audit from '../api/audit.js';
+test('TEST audit refuses extra fields, gates access and requires storage acknowledgement',async()=>{
+ const old=globalThis.fetch;
+ const env=process.env;
+ try{
+  process.env={...env,VERCEL_ENV:'preview',PEAKSTAMP_ACCESS_CODE:'fixture-access',AUDIT_SECRET:'s'.repeat(64),AUDIT_GAS_URL:'https://script.google.com/macros/s/test/exec'};
+  const row={id:randomUUID(),device:randomUUID(),session:randomUUID(),at:Date.now(),action:'KEEP'};
+  const send=(r,code='fixture-access')=>audit({method:'POST',body:[r],headers:{origin:'https://peakstamp-ss-stage-nyamokun5.pages.dev','content-type':'application/json','x-peakstamp-access':code}},{setHeader(){},status:n=>({json:()=>n})});
+  let saved=false,calls=0;
+  globalThis.fetch=async(url,{body})=>{
+   calls++;
+   const {payload,signature}=JSON.parse(body);
+   assert.equal(signature,createHmac('sha256',process.env.AUDIT_SECRET).update(payload).digest('base64'));
+   assert.deepEqual(JSON.parse(payload).rows,[row]);
+   assert.ok(!body.includes('fixture-access'));
+   return Response.json({ok:saved});
+  };
+  assert.equal(await send(row,'wrong'),401);
+  assert.equal(await send({...row,name:'private'}),400);
+  assert.equal(calls,0);
+  assert.equal(await send(row),502);
+  saved=true;
+  assert.equal(await send(row),200);
+  process.env.VERCEL_ENV='production';
+  assert.equal(await send(row),403);
+ }finally{globalThis.fetch=old;process.env=env;}
+});
