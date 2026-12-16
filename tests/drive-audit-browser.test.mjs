@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 test('Production default on, offline retry, opt-out and other origins disabled',async()=>{
  const source=readFileSync(new URL('../drive-audit.mjs',import.meta.url),'utf8').replace(/^import .*;/,'');
  const {actions,validEvent}=await import('../audit-events.mjs');
- const ui={auditNotice:{},auditState:{},auditStop:{},auditDismiss:{},auditReport:{},auditOpt:{},auditTest:{},auditStatus:{},driveAudit:{hidden:true},geminiMainAccess:{value:'fake'}};
+ const ui={auditNotice:{},auditState:{},auditStop:{},auditDismiss:{},auditReport:{},auditOpt:{},auditTest:{},auditStatus:{},driveAudit:{hidden:true}};
  const storage=Object.create({getItem(k){return this[k]??null},setItem(k,v){this[k]=v},removeItem(k){delete this[k]}});
  let tick,start,ok=false;
  const calls=[];
@@ -13,7 +13,7 @@ test('Production default on, offline retry, opt-out and other origins disabled',
  const listeners={},dom={};
  const context={actions,validEvent,crypto,AbortSignal,localStorage:storage,
   sessionStorage:storageMock(),window:{addEventListener(k,fn){listeners[k]=fn}},document:{body:{dataset:{}},getElementById:id=>ui[id],addEventListener(k,fn){dom[k]=fn},querySelector(){return null}},
-  clearTimeout(){},setTimeout(fn){start=fn},setInterval(fn){tick=fn},fetch:async(url,opts)=>{calls.push(opts.body);return Response.json({ok})}};
+  clearTimeout(){},setTimeout(fn){start=fn},setInterval(fn){tick=fn},fetch:async(url,opts)=>{assert.deepEqual(Object.keys(opts.headers),['Content-Type']);calls.push(opts.body);return Response.json({ok})}};
  vm.runInNewContext(source,context);
  assert.equal(tick,undefined);
  context.location={origin:'https://peakstamp-ss-stage-nyamokun5.pages.dev',pathname:'/peakstamp/'};

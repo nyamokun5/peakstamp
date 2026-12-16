@@ -80,17 +80,15 @@ function install(){
    const keys=reporting?queue.slice(-25):queue.slice(0,25);
    if(reporting&&!keys.includes(priority))keys[0]=priority;
    if(!keys.length)return;
-   const code=get('geminiMainAccess')?.value.trim();
-   if(!code){status.textContent='送信待ち。PSアクセスコードを入力してください';return;}
    const rows=keys.map(k=>JSON.parse(localStorage.getItem(k)));
    if(!rows.every(validEvent))throw Error();
    status.textContent='送信中…';
    const result=await fetch('https://peakstamp-gemini-api.vercel.app/api/audit',{
-    method:'POST',headers:{'Content-Type':'application/json','X-PeakStamp-Access':code},
+    method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify(rows),signal:AbortSignal.timeout(16000)
    });
    if(result.status===503){status.textContent='接続設定待ち。端末に保留中';return;}
-   if(result.status===401){status.textContent='PSアクセスコードを確認してください';return;}
+   if(result.status===429){status.textContent='送信が集中しています。次回再送します';return;}
    if(!result.ok || (await result.json()).ok!==true)throw Error();
    keys.forEach(k=>localStorage.removeItem(k));
    status.textContent=(reporting?'不具合を報告しました。':'')+'保存済み '+keys.length+'件・送信待ち '+pending().length+'件';

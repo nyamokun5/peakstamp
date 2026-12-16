@@ -571,10 +571,10 @@
       <label><input type="checkbox" id="auditOpt" autocomplete="off">操作履歴を管理者のGoogle Driveに送信する</label>
       <p>不具合調査用に操作・日時・画面・ブラウザと作業のランダムID、OSとブラウザの種類・主要バージョン、アプリ版、通信状態、動画の本数・合計容量、処理時間・エラー種別を記録します。未送信は最大100件。オフにすると記録を停止し、未送信分を破棄します。停止設定はこのブラウザに保存されます。サイトデータを消すと初期設定（オン）に戻ります。送信済みは管理者が削除するまで残ります。</p>
       <button id="auditReport" type="button" class="whisper-run" disabled>この時点の不具合を報告</button>
-      <p class="fine-print">記録をオンにすると報告できます。発生時刻に印を付けて管理者に知らせます。動画・入力文は送りません。</p>
+      <p class="fine-print">操作ログの送信と不具合報告にアクセスコードは不要です。記録をオンにすると報告できます。発生時刻に印を付けて管理者に知らせます。動画・入力文は送りません。</p>
       <button id="auditTest" type="button">テスト記録を追加して送信</button><output id="auditStatus" role="status"></output>
     </details>
-    <script type="module" src="drive-audit.mjs"></script>
+    <script type="module" src="drive-audit.mjs?v=independent1"></script>
     <footer><strong>PEAKSTAMP</strong><span>Enjoy the game. Capture the moment.</span>
             <details class="compact-details share-details">
         <summary>LINEでアプリを共有</summary>
